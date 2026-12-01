@@ -394,7 +394,48 @@ def dashboard_projects(profile, labels, records):
     return ordered, fold
 
 
-def write_dashboard(path, profile, labels, records, alloc_days, start, end, label, today):
+DASHBOARD_TABS = [("week", "This week"), ("month", "This month"), ("last-month", "Last month")]
+
+
+def dashboard_tabs(path, period):
+    """The pages one --dashboard run writes, in tab order: [(key, tab label, file path, period tokens)].
+
+    The three standard periods always get a tab. The period asked for is written to PATH; the
+    others go beside it as <name>-<key>.html. A period that isn't one of the three (a named
+    month, a range, a day) gets a fourth tab of its own, first.
+    """
+    path = os.path.expanduser(path)
+    stem, ext = os.path.splitext(path)
+    current = period[0] if len(period) == 1 and period[0] in dict(DASHBOARD_TABS) else None
+    tabs = []
+    if current is None:
+        tabs.append(("custom", None, path, period))
+    for key, name in DASHBOARD_TABS:
+        tabs.append((key, name, path if key == current else f"{stem}-{key}{ext}", [key]))
+    return tabs
+
+
+def write_dashboards(path, period, profile, labels, today, fetch_period=None):
+    """Write one page per tab, each linking to the others, and return the paths written.
+
+    fetch_period(tokens) returns (records, alloc_days, start, end, label); tests pass a fake.
+    """
+    if fetch_period is None:
+        def fetch_period(tokens):
+            start, end, label = resolve(tokens)
+            alloc = fetch_allocation_days(profile, start.isoformat(), end.isoformat(), [], [])
+            return fetch(profile, start, end), alloc, start, end, label
+    tabs = dashboard_tabs(path, period)
+    pages = [(key, name, file, fetch_period(tokens)) for key, name, file, tokens in tabs]
+    written = []
+    for key, name, file, (records, alloc, start, end, label) in pages:
+        nav = [{"label": n or lab, "href": os.path.basename(f), "current": f == file}
+               for _, n, f, (_, _, _, _, lab) in pages]
+        written.append(write_dashboard(file, profile, labels, records, alloc, start, end, label, today, nav))
+    return written
+
+
+def write_dashboard(path, profile, labels, records, alloc_days, start, end, label, today, tabs=None):
     """Write a self-contained HTML dashboard for the period and return its path."""
     projects, fold = dashboard_projects(profile, labels, records)
     rows = []
@@ -423,6 +464,7 @@ def write_dashboard(path, profile, labels, records, alloc_days, start, end, labe
         "holidays": holidays,
         "allocDaily": alloc_days,
         "hasAlloc": allocations_enabled(profile),
+        "tabs": tabs or [],
     }
     with open(DASHBOARD_TEMPLATE, encoding="utf-8") as fh:
         html = fh.read()
@@ -538,8 +580,19 @@ def main():
     alloc_days = fetch_allocation_days(profile, start.isoformat(), end.isoformat(), ignored, pipeline)
 
     if args.dashboard:
-        out = write_dashboard(args.dashboard, profile, labels, records, alloc_days, start, end, label, today)
+        known = {tuple(args.period): (records, alloc_days, start, end, label)}
+
+        def fetch_period(tokens):
+            if tuple(tokens) not in known:
+                s, e, lab = resolve(tokens)
+                alloc = fetch_allocation_days(profile, s.isoformat(), e.isoformat(), [], [])
+                known[tuple(tokens)] = (fetch(profile, s, e), alloc, s, e, lab)
+            return known[tuple(tokens)]
+
+        pages = write_dashboards(args.dashboard, args.period, profile, labels, today, fetch_period)
+        out = os.path.expanduser(args.dashboard)
         print(f"\nDashboard written: {out}\n  {file_link(out)}")
+        print("  Tabs: " + ", ".join(os.path.basename(p) for p in pages))
 
     if not records:
         print(f"\n{label}  ({start} to {end})\n\nNo time logged.\n")

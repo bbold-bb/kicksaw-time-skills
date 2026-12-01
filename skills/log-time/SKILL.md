@@ -1,6 +1,6 @@
 ---
 name: log-time
-version: 1.20.5
+version: 1.21.0
 description: Use when a Kicksaw consultant needs unlogged work reconstructed and entered as TaskRay time records, when they say "log my time", "fill in yesterday", or ask what they worked on for a date range, and on first use before any time record is written.
 argument-hint: "[date | date range | 'yesterday' | 'today'] (default: from the last logged day before today through today)"
 ---
@@ -18,6 +18,7 @@ The org queries, default picklist values, and the insert payload live in [refere
 - The user's workday hours come from the profile. After-hours, evening, and weekend work counts equally and must be logged.
 - Work goes in the calendar. **A gap usually means they worked and forgot to book it.**
 - Never invent work. If there is no evidence for a gap, list it as unaccounted and ask.
+- **Every change is shown and confirmed before it is made.** Nothing is created, changed or deleted in the org or the calendar until the user has seen the full set, every record or event as it will be written, and said yes to that exact set. A yes covers only the set it was given for. Anything that changes the set after that, even only a date, gets the whole set shown again and a second yes: a correction asked for in chat, a fix after a rejected write, a re-run, a workaround for a closed month, an edit to an existing record or event. Mark what changed since the last version. A process the user describes or pastes ("log it with today's date, then file a ticket") is a plan, not a yes. Never write in the same message that changes the set.
 - **The required fields are always filled:** task, date and hours, with hours more than zero, checked before every write (Step 6). When one is missing, ask for it; never invent one to get a record through. Other fields are sent when they're known and left out when they're not.
 - Don't update time records from prior days. If a date/project/activity already has one, **add another record**. Same-day corrections are the exception: a record created today can be merged in place (adjust hours, extend notes) instead of adding a duplicate in the same grouping.
 - **Meeting recorders are read-only.** Never create, edit, share or delete a note or recording, and never open a personal one.

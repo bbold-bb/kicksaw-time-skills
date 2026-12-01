@@ -45,6 +45,8 @@ h1 { font-size: 22px; font-weight: 600; margin: 0; }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
 .seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; font: inherit; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--track); color: var(--text-primary); font-weight: 600; }
+.seg a { color: var(--text-secondary); padding: 6px 12px; text-decoration: none; }
+.seg a[aria-current="page"] { background: var(--track); color: var(--text-primary); font-weight: 600; }
 .ghost { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
@@ -102,6 +104,7 @@ footer { color: var(--text-muted); font-size: 12px; margin-top: 18px; }
       <p class="sub" id="periodLabel"></p>
     </div>
     <div class="controls">
+      <nav class="seg" id="periodTabs" aria-label="Period" hidden></nav>
       <div class="seg" role="group" aria-label="View">
         <button data-view="totals" aria-pressed="true">Totals</button>
         <button data-view="time" aria-pressed="false" id="timeBtn">Over time</button>
@@ -407,6 +410,18 @@ function renderBucketTable() {
   t += `</tbody></table>`;
   document.getElementById("bucketTable").innerHTML = t;
 }
+
+(function periodTabs() {
+  const nav = document.getElementById("periodTabs");
+  if (!D.tabs || D.tabs.length < 2) return;
+  for (const t of D.tabs) {
+    const a = document.createElement("a");
+    a.href = t.href; a.textContent = t.label;
+    if (t.current) a.setAttribute("aria-current", "page");
+    nav.appendChild(a);
+  }
+  nav.hidden = false;
+})();
 
 let view = "totals";
 function render() { header(); if (view === "totals") renderTotals(); else renderTime(); }
