@@ -87,3 +87,11 @@ def test_every_change_needs_a_second_yes():
     assert "A yes covers only the set it was given for." in t
     assert "is a plan, not a yes" in t
     assert "Never write in the same message that changes the set." in t
+
+
+def test_closed_month_backdating_process():
+    t = read("skills/log-time/SKILL.md")
+    assert "**Kicksaw has a backdating process for this**" in t
+    assert "with **today's date**" in t
+    assert "**link to each record** and the **date it should move to**" in t
+    assert "slack.com/archives" not in t  # the post is named, not linked: the repo is public
