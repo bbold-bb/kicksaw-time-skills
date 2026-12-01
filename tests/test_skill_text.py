@@ -79,3 +79,11 @@ def test_dashboard_opens_in_powershell():
 
 def test_preflight_fallback_is_runnable_in_powershell():
     assert '& "C:\\Program Files\\sf\\bin\\sf.cmd"' in step0(read("skills/log-time/SKILL.md"))
+
+
+def test_every_change_needs_a_second_yes():
+    t = read("skills/log-time/SKILL.md")
+    assert "**Every change is shown and confirmed before it is made.**" in t
+    assert "A yes covers only the set it was given for." in t
+    assert "is a plan, not a yes" in t
+    assert "Never write in the same message that changes the set." in t
