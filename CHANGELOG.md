@@ -10,6 +10,10 @@ head -3 ~/.claude/skills/log-time/SKILL.md
 
 If it is behind the latest below, update with `npx skills update`. For manual copy-based installs, copying is a snapshot, so `git pull` alone does not update an installed skill.
 
+## 1.21.1 (2026-12-01)
+
+- **Kicksaw's backdating process for closed months.** When a proposed row falls in a month the org has closed, log-time says so and offers Business Systems' process: create the record with today's date and everything else final, then send Business Systems each record's link and the date it should move to (a ticket, or a spreadsheet with one row per record). After the insert it lists each link beside its target date, and once the dates are moved it checks them. The Slack post is named, not linked, because the repo is public.
+
 ## 1.21.0 (2026-12-01)
 
 - **Every change to time records or the calendar gets a second yes.** log-time shows the full set of records or events, as they will be written, before any create, change or delete. An earlier yes covers only the set it was given for. Anything that changes the set afterwards (a correction in chat, a re-dated record for a closed month, a fix after a rejected write) shows the whole set again and waits for a new yes. A process the user describes is a plan, not a yes.

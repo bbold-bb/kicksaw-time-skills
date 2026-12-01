@@ -1,6 +1,6 @@
 ---
 name: log-time
-version: 1.21.0
+version: 1.21.1
 description: Use when a Kicksaw consultant needs unlogged work reconstructed and entered as TaskRay time records, when they say "log my time", "fill in yesterday", or ask what they worked on for a date range, and on first use before any time record is written.
 argument-hint: "[date | date range | 'yesterday' | 'today'] (default: from the last logged day before today through today)"
 ---
@@ -429,6 +429,11 @@ These hold for everyone. Per-user rules live in the profile's `conventions` list
 - Overlapping events on the calendar are fine. On time records no minute is booked twice; the *Overlapping sources* order decides who gets it.
 - Client-facing work is billable even when it is tooling or enablement, if it was built for a client deliverable.
 - Meetings titled `[Internal]` are still billable to the client project they serve. Internal does not mean non-billable.
-- **The org rejects time records dated in a previous month.** Check this before proposing a backfill that crosses a month boundary. If work is stranded in a closed month, ask where it should land. Never silently move hours across dates, and never move an hour that a closed record already bills, or it gets billed twice.
+- **The org rejects time records dated in a previous month.** Check this before proposing a backfill that crosses a month boundary, and say so in the proposal: which rows fall in a closed month. Never silently move hours across dates, and never move an hour that a closed record already bills, or it gets billed twice.
+  **Kicksaw has a backdating process for this**, posted by Business Systems in Kicksaw's Help Desk channel in Slack. Tell the user about it whenever a row lands in a closed month, and offer it as one of the options for where that work should go:
+  1. Create each time record with **today's date** and everything else final: project, hours, Activity Type, notes and every other required field. The date must be the only thing left to change.
+  2. Send Business Systems, through a Help Desk ticket, the **link to each record** and the **date it should move to**. A spreadsheet with one row per record works too: the target date and the record's link in each row.
+
+  Show the full set for approval first, as always: each row with today's date, the date it moves to, and the rest exactly as it will be written. After the insert, give the user each record's link beside its target date, ready to paste into the ticket or spreadsheet. Slack stays read-only: the user files the ticket. Once Business Systems says the dates are moved, check each record has its new date with nothing else changed, then refresh the dashboards (Step 8).
 
 If a convention here ever conflicts with what the user says in the moment, they win. If they state a rule that should persist, add it to their profile's `conventions` and say you did.
